@@ -3488,17 +3488,6 @@ CONFIG_WL_SECTOR_SIZE_4096=y
 # default:
 CONFIG_WL_SECTOR_SIZE=4096
 # end of Wear Levelling
-
-#
-# BMI160 Configuration
-#
-# default:
-CONFIG_GPIO_SCL=22
-# default:
-CONFIG_GPIO_SDA=21
-# default:
-CONFIG_I2C_ADDR=0x68
-# end of BMI160 Configuration
 # end of Component config
 
 # default:
