@@ -11,16 +11,16 @@ extern "C" {
 
 #define POI_STRIPS          3
 #define POI_LEDS_PER_STRIP  48
-#define POI_TOTAL_LEDS      (POI_STRIPS * POI_LEDS_PER_STRIP) // 144 LEDs
+#define POI_TOTAL_LEDS      (POI_STRIPS * POI_LEDS_PER_STRIP) /* 144 LEDs */
 
-// XIAO ESP32-C3 Hardware SPI Pins
-#define APA102_PIN_MOSI     GPIO_NUM_10 // D10 -> Level Shifter LV1 -> Strip DI
-#define APA102_PIN_SCLK     GPIO_NUM_8  // D8  -> Level Shifter LV2 -> Strip CI
-#define APA102_CLOCK_HZ     (2 * 1000 * 1000) // 2 MHz (safe for BSS138 level shifter)
+/* XIAO ESP32-C3 Hardware SPI Pins */
+#define APA102_PIN_MOSI     GPIO_NUM_10 /* D10 -> Level Shifter LV1 -> Strip DI */
+#define APA102_PIN_SCLK     GPIO_NUM_8  /* D8  -> Level Shifter LV2 -> Strip CI */
+#define APA102_CLOCK_HZ     (2 * 1000 * 1000) /* 2 MHz (safe for BSS138 level shifter) */
 
-// Frame protocol sizes for APA102 / SK9822
+/* Frame protocol sizes for APA102 / SK9822 */
 #define APA102_START_BYTES  4
-#define APA102_END_BYTES    ((POI_TOTAL_LEDS + 15) / 16) // 9 bytes for 144 LEDs
+#define APA102_END_BYTES    ((POI_TOTAL_LEDS + 15) / 16) /* 9 bytes for 144 LEDs */
 #define APA102_FRAME_BYTES  (APA102_START_BYTES + (POI_TOTAL_LEDS * 4) + APA102_END_BYTES)
 
 typedef struct {

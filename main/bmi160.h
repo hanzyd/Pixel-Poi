@@ -4,10 +4,10 @@
 
 #include "esp_err.h"
 
-// Настройки на POV картината
-#define IMAGE_COLS 120 // Хоризонтална резолюция (колони на оборот)
+/* POV image settings */
+#define IMAGE_COLS 120 /* Horizontal resolution (columns per revolution) */
 #define MIN_SPIN_DPS \
-	60.0f // Праг (град/сек), под който гасим или минаваме в idle
+	60.0f /* Threshold (deg/sec) below which we turn off the LEDs or go idle */
 	
 esp_err_t bmi160_init(void);
 float bmi160_read_gyro_z_dps(void);
