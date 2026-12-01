@@ -1,0 +1,9 @@
+dependencies:
+  idf:
+    version: ">=5.0"
+  bmi160:
+    git: https://github.com/nopnop2002/esp-idf-bmi160.git
+    path: components/bmi160
+  MadgwickAHRS:
+    git: https://github.com/nopnop2002/esp-idf-bmi160.git
+    path: components/MadgwickAHRS
