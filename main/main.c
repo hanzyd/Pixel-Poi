@@ -17,18 +17,22 @@ static void render_test_pattern(uint16_t col_idx, apa102_rgb_t col[POI_LEDS_PER_
 	bool even_sector = ((col_idx / 10) % 2) == 0;
 	for (uint8_t px = 0; px < POI_LEDS_PER_STRIP; px++) {
 		bool even_band = ((px / 8) % 2) == 0;
-		if (even_sector ^ even_band) {
+		if (even_sector ^ even_band)
 			col[px] = (apa102_rgb_t){ 0, 180, 255 }; /* Cyan */
-		} else {
+		else
 			col[px] = (apa102_rgb_t){ 255, 30, 0 }; /* Orange */
-		}
 	}
 }
 
 void app_main(void)
 {
-	ESP_ERROR_CHECK(apa102_init());
-	ESP_ERROR_CHECK(bmi160_init());
+	esp_err_t ret = apa102_init();
+	if (ret != ESP_OK)
+		return;
+
+	ret = bmi160_init();
+	if (ret != ESP_OK)
+		return;
 
 	apa102_rgb_t current_col[POI_LEDS_PER_STRIP];
 	float angle_deg = 0.0f;
@@ -58,15 +62,13 @@ void app_main(void)
 
 		/* 2. Integrate the traveled angle (0..360 degrees) */
 		angle_deg += omega_dps * dt_sec;
-		if (angle_deg >= 360.0f) {
+		if (angle_deg >= 360.0f)
 			angle_deg = fmodf(angle_deg, 360.0f);
-		}
 
 		/* 3. Determine which image column corresponds to the current angle */
 		int col_idx = (int)((angle_deg / 360.0f) * IMAGE_COLS);
-		if (col_idx >= IMAGE_COLS) {
+		if (col_idx >= IMAGE_COLS)
 			col_idx = IMAGE_COLS - 1;
-		}
 
 		/* 4. Refresh the APA102 ONLY when the poi has entered a new column */
 		if (col_idx != last_col_idx) {

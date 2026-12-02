@@ -41,7 +41,7 @@ esp_err_t apa102_init(void)
 	/* ESP32-C3 uses SPI2_HOST as the general-purpose hardware SPI peripheral */
 	esp_err_t ret = spi_bus_initialize(SPI2_HOST, &bus_cfg, SPI_DMA_CH_AUTO);
 	if (ret != ESP_OK) {
-		ESP_LOGE(TAG, "spi_bus_initialize failed: %s", esp_err_to_name(ret));
+		ESP_LOGE(TAG, "Bus init failed: %s", esp_err_to_name(ret));
 		return ret;
 	}
 
@@ -54,7 +54,7 @@ esp_err_t apa102_init(void)
 
 	ret = spi_bus_add_device(SPI2_HOST, &dev_cfg, &s_spi_dev);
 	if (ret != ESP_OK) {
-		ESP_LOGE(TAG, "spi_bus_add_device failed: %s", esp_err_to_name(ret));
+		ESP_LOGE(TAG, "Add device failed: %s", esp_err_to_name(ret));
 		return ret;
 	}
 
@@ -66,12 +66,10 @@ esp_err_t apa102_init(void)
 void apa102_set_pixel(uint16_t index, uint8_t r, uint8_t g, uint8_t b,
 					  uint8_t brightness)
 {
-	if (index >= POI_TOTAL_LEDS || !s_tx_buf) {
+	if (index >= POI_TOTAL_LEDS || !s_tx_buf)
 		return;
-	}
-	if (brightness > 31) {
+	if (brightness > 31)
 		brightness = 31;
-	}
 
 	size_t offset = APA102_START_BYTES + (index * 4);
 	/* APA102 / SK9822 wire byte order: [0xE0 | Brightness(5-bit)], [Blue], [Green], [Red] */
@@ -95,9 +93,8 @@ void apa102_set_poi_column(const apa102_rgb_t column[POI_LEDS_PER_STRIP],
 
 void apa102_apply_power_limit(uint32_t max_ma)
 {
-	if (!s_tx_buf) {
+	if (!s_tx_buf)
 		return;
-	}
 
 	/* Estimate total current: ~1 mA quiescent per LED + ~16.5 mA per full-scale color channel */
 	uint32_t total_ma = POI_TOTAL_LEDS * 1;
@@ -114,9 +111,8 @@ void apa102_apply_power_limit(uint32_t max_ma)
 		total_ma += (rgb_sum * bri * 50) / (765 * 31);
 	}
 
-	if (total_ma <= max_ma) {
+	if (total_ma <= max_ma)
 		return;
-	}
 
 	/* Compute fixed-point scale factor (0..256) */
 	uint32_t scale = (max_ma * 256) / total_ma;
@@ -131,6 +127,7 @@ void apa102_apply_power_limit(uint32_t max_ma)
 esp_err_t apa102_show(void)
 {
 	if (!s_spi_dev || !s_tx_buf) {
+		ESP_LOGE(TAG, "Not initialized");
 		return ESP_ERR_INVALID_STATE;
 	}
 
@@ -139,7 +136,10 @@ esp_err_t apa102_show(void)
 		.tx_buffer = s_tx_buf,
 	};
 
-	return spi_device_polling_transmit(s_spi_dev, &trans);
+	esp_err_t ret = spi_device_polling_transmit(s_spi_dev, &trans);
+	if (ret != ESP_OK)
+		ESP_LOGE(TAG, "Transmit failed: %s", esp_err_to_name(ret));
+	return ret;
 }
 
 esp_err_t apa102_clear(void)
@@ -147,5 +147,6 @@ esp_err_t apa102_clear(void)
 	for (uint16_t i = 0; i < POI_TOTAL_LEDS; i++) {
 		apa102_set_pixel(i, 0, 0, 0, 0);
 	}
-	return apa102_show();
+	esp_err_t ret = apa102_show();
+	return ret;
 }
