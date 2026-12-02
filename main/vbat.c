@@ -7,7 +7,7 @@
 #include "esp_log.h"
 
 #define VBAT_ADC_UNIT ADC_UNIT_1
-#define VBAT_ADC_CHANNEL ADC_CHANNEL_2 // A0 = GPIO2 on XIAO ESP32-C3
+#define VBAT_ADC_CHANNEL ADC_CHANNEL_3 // A1 = GPIO3 on XIAO ESP32-C3
 #define VBAT_ADC_ATTEN ADC_ATTEN_DB_12 // Measures up to ~2500 mV linearly
 #define VBAT_ADC_BITWIDTH ADC_BITWIDTH_DEFAULT
 #define VBAT_DIVIDER_RATIO 2 // R1 = R2 = 100 kOhm -> Vbat = 2 * Vadc
