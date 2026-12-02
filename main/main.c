@@ -8,8 +8,24 @@
 
 #include "apa102.h"
 #include "bmi160.h"
+#include "vbat.h"
+
+#define VBAT_PERIOD_MS 30000
 
 static const char *TAG = "SYNC";
+static const char *VBAT_TAG = "VBAT";
+
+static void vbat_task(void *arg)
+{
+	while (1) {
+		int mv;
+		esp_err_t ret = vbat_read_mv(&mv);
+		if (ret == ESP_OK)
+			ESP_LOGI(VBAT_TAG, "Battery: %d mV", mv);
+
+		vTaskDelay(pdMS_TO_TICKS(VBAT_PERIOD_MS));
+	}
+}
 
 /* Example generation of a column from a test image (checkerboard) */
 static void render_test_pattern(uint16_t col_idx, apa102_rgb_t col[POI_LEDS_PER_STRIP])
@@ -33,6 +49,11 @@ void app_main(void)
 	ret = bmi160_init();
 	if (ret != ESP_OK)
 		return;
+
+	/* Battery monitoring is non-critical: keep running the POV loop without it */
+	ret = vbat_adc_init();
+	if (ret == ESP_OK)
+		xTaskCreate(vbat_task, "vbat", 3072, NULL, 1, NULL);
 
 	apa102_rgb_t current_col[POI_LEDS_PER_STRIP];
 	float angle_deg = 0.0f;
