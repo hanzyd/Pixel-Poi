@@ -18,7 +18,9 @@ static const char *TAG = "BMI160";
 #define BMI160_REG_GYR_RNG 0x43
 #define BMI160_REG_GYR_DATA 0x0C /* X_L, X_H, Y_L, Y_H, Z_L, Z_H */
 
-
+/* FreeRTOS ticks are 10 ms here: a 10 ms timeout is 1 tick and expires at the
+ * next tick boundary, which aborts transfers that straddle it. */
+#define BMI160_I2C_TIMEOUT_MS 50
 
 static i2c_master_dev_handle_t s_bmi_dev = NULL;
 
@@ -26,7 +28,7 @@ static i2c_master_dev_handle_t s_bmi_dev = NULL;
 static esp_err_t bmi160_write_reg(uint8_t reg, uint8_t val)
 {
 	uint8_t buf[2] = { reg, val };
-	esp_err_t ret = i2c_master_transmit(s_bmi_dev, buf, sizeof(buf), 50);
+	esp_err_t ret = i2c_master_transmit(s_bmi_dev, buf, sizeof(buf), BMI160_I2C_TIMEOUT_MS);
 	if (ret != ESP_OK)
 		ESP_LOGE(TAG, "Write reg 0x%02X failed: %s", reg, esp_err_to_name(ret));
 	return ret;
@@ -84,7 +86,7 @@ float bmi160_read_gyro_z_dps(void)
 	uint8_t reg = BMI160_REG_GYR_DATA;
 	uint8_t raw[6] = { 0 };
 
-	esp_err_t ret = i2c_master_transmit_receive(s_bmi_dev, &reg, 1, raw, sizeof(raw), 10);
+	esp_err_t ret = i2c_master_transmit_receive(s_bmi_dev, &reg, 1, raw, sizeof(raw), BMI160_I2C_TIMEOUT_MS);
 	if (ret != ESP_OK) {
 		ESP_LOGE(TAG, "Read failed: %s", esp_err_to_name(ret));
 		return 0.0f;
