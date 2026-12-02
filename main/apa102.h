@@ -1,4 +1,5 @@
-#pragma once
+#ifndef __APA102_H__
+#define __APA102_H__
 
 #include <stdint.h>
 #include <stddef.h>
@@ -65,3 +66,5 @@ esp_err_t apa102_clear(void);
 #ifdef __cplusplus
 }
 #endif
+
+#endif /* __APA102_H__ */
