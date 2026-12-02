@@ -42,7 +42,7 @@ esp_err_t apa102_init(void)
 	esp_err_t ret = spi_bus_initialize(SPI2_HOST, &bus_cfg, SPI_DMA_CH_AUTO);
 	if (ret != ESP_OK) {
 		ESP_LOGE(TAG, "Bus init failed: %s", esp_err_to_name(ret));
-		return ret;
+		goto fail_buf;
 	}
 
 	spi_device_interface_config_t dev_cfg = {
@@ -55,12 +55,19 @@ esp_err_t apa102_init(void)
 	ret = spi_bus_add_device(SPI2_HOST, &dev_cfg, &s_spi_dev);
 	if (ret != ESP_OK) {
 		ESP_LOGE(TAG, "Add device failed: %s", esp_err_to_name(ret));
-		return ret;
+		goto fail_bus;
 	}
 
 	ESP_LOGI(TAG, "Initialized %d APA102 LEDs at %d Hz", POI_TOTAL_LEDS,
 			 APA102_CLOCK_HZ);
 	return ESP_OK;
+
+fail_bus:
+	spi_bus_free(SPI2_HOST);
+fail_buf:
+	heap_caps_free(s_tx_buf);
+	s_tx_buf = NULL;
+	return ret;
 }
 
 void apa102_set_pixel(uint16_t index, uint8_t r, uint8_t g, uint8_t b,
